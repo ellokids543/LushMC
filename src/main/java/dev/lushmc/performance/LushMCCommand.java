@@ -1,0 +1,46 @@
+
+package dev.lushmc.performance;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.World;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+
+public class LushMCCommand implements CommandExecutor {
+
+    @Override
+    public boolean onCommand(
+            CommandSender sender,
+            Command command,
+            String label,
+            String[] args
+    ) {
+        sender.sendMessage(ChatColor.GOLD + "===== LushMC =====");
+
+        sender.sendMessage(ChatColor.YELLOW + "Version: "
+                + ChatColor.WHITE + Bukkit.getBukkitVersion());
+
+        sender.sendMessage(ChatColor.YELLOW + "Players online: "
+                + ChatColor.WHITE + Bukkit.getOnlinePlayers().size());
+
+        int entities = 0;
+        int chunks = 0;
+
+        for (World world : Bukkit.getWorlds()) {
+            entities += world.getEntities().size();
+            chunks += world.getLoadedChunks().length;
+        }
+
+        sender.sendMessage(ChatColor.YELLOW + "Loaded entities: "
+                + ChatColor.WHITE + entities);
+
+        sender.sendMessage(ChatColor.YELLOW + "Loaded chunks: "
+                + ChatColor.WHITE + chunks);
+
+        sender.sendMessage(ChatColor.GOLD + "==================");
+
+        return true;
+    }
+}
