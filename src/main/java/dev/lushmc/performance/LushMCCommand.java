@@ -8,7 +8,8 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-public class LushMCCommand implements CommandExecutor {
+public class LushMCCommand implements CommandExecutor {    
+    private static final String PERMISSION = "lushmc.admin";
 
     @Override
     public boolean onCommand(
