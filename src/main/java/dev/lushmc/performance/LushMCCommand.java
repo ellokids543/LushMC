@@ -49,6 +49,16 @@ public class LushMCCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.YELLOW + "Maximum memory: "
                 + ChatColor.WHITE + maxMemory + " MB");
 
+        LushMCPlugin plugin = (LushMCPlugin) Bukkit.getPluginManager()
+                .getPlugin("LushMC");
+
+        if (plugin != null && plugin.getTickMonitor() != null) {
+            double tickTime = plugin.getTickMonitor().getAverageTickTime();
+
+            sender.sendMessage(ChatColor.YELLOW + "Tick interval: "
+                    + ChatColor.WHITE + String.format("%.2f ms", tickTime));
+        }
+
         int entities = 0;
         int chunks = 0;
 
