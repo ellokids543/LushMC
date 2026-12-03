@@ -15,7 +15,7 @@ public final class LushMCPlugin extends JavaPlugin {
         getLogger().info("LushMC Performance Engine enabled!");
 
         if (getCommand("lushmc") != null) {
-            getCommand("lushmc").setExecutor(new LushMCCommand());
+            getCommand("lushmc").setExecutor(new LushMCCommand(this));
         }
 
         tickMonitor = new TickMonitor();
