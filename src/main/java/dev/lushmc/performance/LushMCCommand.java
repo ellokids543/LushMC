@@ -41,21 +41,31 @@ public class LushMCCommand implements CommandExecutor {
             case "help":
                 sendHelp(sender);
                 break;
+
             case "version":
                 sendVersion(sender);
                 break;
+
             case "reload":
                 reloadPlugin(sender);
                 break;
+
             case "performance":
                 sendPerformanceReport(sender);
                 break;
+
             case "worlds":
                 WorldPerformance.sendWorldStatistics(sender);
                 break;
+
             case "memory":
                 sendMemoryReport(sender);
                 break;
+
+            case "tps":
+                sendTPSReport(sender);
+                break;
+
             default:
                 sender.sendMessage(ChatColor.RED
                         + "Unknown command. Use /lushmc help.");
@@ -83,6 +93,8 @@ public class LushMCCommand implements CommandExecutor {
                 + ChatColor.GRAY + " - Main information");
         sender.sendMessage(ChatColor.YELLOW + "/lushmc performance"
                 + ChatColor.GRAY + " - Performance report");
+        sender.sendMessage(ChatColor.YELLOW + "/lushmc tps"
+                + ChatColor.GRAY + " - TPS report");
         sender.sendMessage(ChatColor.YELLOW + "/lushmc worlds"
                 + ChatColor.GRAY + " - World statistics");
         sender.sendMessage(ChatColor.YELLOW + "/lushmc memory"
@@ -110,6 +122,59 @@ public class LushMCCommand implements CommandExecutor {
                 + "[LushMC] Configuration reloaded!");
     }
 
+    private ChatColor getTPSColor(double tps) {
+        if (tps >= 19.5) {
+            return ChatColor.GREEN;
+        } else if (tps >= 18.0) {
+            return ChatColor.YELLOW;
+        } else {
+            return ChatColor.RED;
+        }
+    }
+
+    private String getTPSStatus(double tps) {
+        if (tps >= 19.5) {
+            return "Excellent";
+        } else if (tps >= 18.0) {
+            return "Fair";
+        } else {
+            return "Poor";
+        }
+    }
+
+    private void sendTPSReport(CommandSender sender) {
+        TickMonitor monitor = plugin.getTickMonitor();
+
+        if (monitor == null) {
+            sender.sendMessage(ChatColor.RED
+                    + "TPS monitoring is unavailable.");
+            return;
+        }
+
+        double tps = monitor.getTPS();
+        double interval = monitor.getAverageTickTime();
+
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC TPS Report =====");
+
+        sender.sendMessage(ChatColor.YELLOW + "Observed TPS: "
+                + getTPSColor(tps)
+                + String.format("%.2f", tps));
+
+        sender.sendMessage(ChatColor.YELLOW + "Status: "
+                + getTPSColor(tps) + getTPSStatus(tps));
+
+        sender.sendMessage(ChatColor.YELLOW + "Average scheduler interval: "
+                + ChatColor.WHITE
+                + String.format("%.2f", interval) + " ms");
+
+        sender.sendMessage(ChatColor.GRAY
+                + "TPS is an approximate scheduled-tick measurement.");
+
+        sender.sendMessage(ChatColor.GREEN
+                + "=============================");
+    }
+
     private void sendPerformanceReport(CommandSender sender) {
         int entities = 0;
         int chunks = 0;
@@ -130,16 +195,6 @@ public class LushMCCommand implements CommandExecutor {
         double schedulerInterval = monitor != null
                 ? monitor.getAverageTickTime() : 0;
 
-        ChatColor tpsColor;
-
-        if (tps >= 19.5) {
-            tpsColor = ChatColor.GREEN;
-        } else if (tps >= 18.0) {
-            tpsColor = ChatColor.YELLOW;
-        } else {
-            tpsColor = ChatColor.RED;
-        }
-
         sender.sendMessage(ChatColor.GREEN
                 + "===== LushMC Performance =====");
 
@@ -147,7 +202,8 @@ public class LushMCCommand implements CommandExecutor {
                 + ChatColor.WHITE + Bukkit.getOnlinePlayers().size());
 
         sender.sendMessage(ChatColor.YELLOW + "Observed TPS: "
-                + tpsColor + String.format("%.2f", tps));
+                + getTPSColor(tps)
+                + String.format("%.2f", tps));
 
         sender.sendMessage(ChatColor.YELLOW + "Entities: "
                 + ChatColor.WHITE + entities
