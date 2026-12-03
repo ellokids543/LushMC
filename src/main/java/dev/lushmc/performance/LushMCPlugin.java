@@ -8,8 +8,12 @@ public final class LushMCPlugin extends JavaPlugin {
     private TickMonitor tickMonitor;
     private PerformanceMonitor performanceMonitor;
 
+    private long startupTimeNanos;
+
     @Override
     public void onEnable() {
+        startupTimeNanos = System.nanoTime();
+
         saveDefaultConfig();
 
         getLogger().info("LushMC Performance Engine enabled!");
@@ -51,6 +55,11 @@ public final class LushMCPlugin extends JavaPlugin {
         );
 
         getLogger().info("Performance monitor started!");
+    }
+
+    public long getUptimeSeconds() {
+        return (System.nanoTime() - startupTimeNanos)
+                / 1_000_000_000L;
     }
 
     @Override
