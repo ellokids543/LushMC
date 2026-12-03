@@ -74,6 +74,11 @@ public class LushMCCommand implements CommandExecutor {
                 sendHealthReport(sender);
                 break;
 
+            case "warnings":
+                if (!hasPermission(sender)) return true;
+                sendWarningsReport(sender);
+                break;
+
             default:
                 sender.sendMessage(ChatColor.RED
                         + "Unknown command. Use /lushmc help.");
@@ -163,6 +168,7 @@ public class LushMCCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.YELLOW + "/lushmc memory");
             sender.sendMessage(ChatColor.YELLOW + "/lushmc tps");
             sender.sendMessage(ChatColor.YELLOW + "/lushmc health");
+            sender.sendMessage(ChatColor.YELLOW + "/lushmc warnings");
         }
 
         sender.sendMessage(ChatColor.GREEN + "========================");
@@ -424,6 +430,44 @@ public class LushMCCommand implements CommandExecutor {
 
         sender.sendMessage(ChatColor.GREEN
                 + "================================");
+    }
+
+    private void sendWarningsReport(CommandSender sender) {
+
+        PerformanceMonitor monitor = plugin.getPerformanceMonitor();
+
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC Warning Statistics =====");
+
+        if (monitor == null) {
+            sender.sendMessage(ChatColor.RED
+                    + "Performance monitor is not running.");
+            sender.sendMessage(ChatColor.GREEN
+                    + "=====================================");
+            return;
+        }
+
+        long totalWarnings = monitor.getTotalWarnings();
+        long lastWarning = monitor.getLastWarningTimestamp();
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Total warnings since startup: "
+                + ChatColor.WHITE + totalWarnings);
+
+        if (lastWarning == 0) {
+            sender.sendMessage(ChatColor.YELLOW
+                    + "Last warning: " + ChatColor.GREEN + "None");
+        } else {
+            long elapsedSeconds =
+                    Math.max(0, (System.currentTimeMillis() - lastWarning) / 1000);
+
+            sender.sendMessage(ChatColor.YELLOW
+                    + "Last warning: " + ChatColor.WHITE
+                    + formatUptime(elapsedSeconds) + " ago");
+        }
+
+        sender.sendMessage(ChatColor.GREEN
+                + "=====================================");
     }
 
     private ChatColor getTPSColor(double tps) {
