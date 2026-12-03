@@ -19,9 +19,35 @@ public class LushMCCommand implements CommandExecutor {
             String label,
             String[] args
     ) {
+
         if (!sender.hasPermission(PERMISSION)) {
             sender.sendMessage(ChatColor.RED +
                     "You don't have permission to use this command.");
+            return true;
+        }
+
+        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+            LushMCPlugin plugin = (LushMCPlugin) Bukkit
+                    .getPluginManager().getPlugin("LushMC");
+
+            if (plugin == null) {
+                sender.sendMessage(ChatColor.RED
+                        + "Could not find LushMC!");
+                return true;
+            }
+
+            plugin.reloadConfig();
+            plugin.restartPerformanceMonitor();
+
+            sender.sendMessage(ChatColor.GREEN
+                    + "LushMC configuration reloaded!");
+
+            return true;
+        }
+
+        if (args.length > 0) {
+            sender.sendMessage(ChatColor.RED
+                    + "Usage: /lushmc or /lushmc reload");
             return true;
         }
 
