@@ -33,6 +33,9 @@ public class PerformanceMonitor extends BukkitRunnable {
         double memoryThreshold = plugin.getConfig()
                 .getDouble("performance.memory-warning-threshold", 85);
 
+        double tickThreshold = plugin.getConfig()
+                .getDouble("performance.tick-warning-threshold-ms", 75);
+
         int entities = 0;
         int chunks = 0;
 
@@ -43,6 +46,10 @@ public class PerformanceMonitor extends BukkitRunnable {
 
         double memoryUsage =
                 MemoryMonitor.getMemoryUsagePercentage();
+
+        double tickInterval = plugin.getTickMonitor() != null
+                ? plugin.getTickMonitor().getAverageTickTime()
+                : 0;
 
         StringBuilder warnings = new StringBuilder();
 
@@ -68,6 +75,14 @@ public class PerformanceMonitor extends BukkitRunnable {
                     .append("% (Limit: ")
                     .append(memoryThreshold)
                     .append("%). ");
+        }
+
+        if (tickInterval >= tickThreshold) {
+            warnings.append("High scheduler interval: ")
+                    .append(String.format("%.2f", tickInterval))
+                    .append(" ms (Limit: ")
+                    .append(tickThreshold)
+                    .append(" ms). ");
         }
 
         if (warnings.length() == 0) {
