@@ -1,0 +1,17 @@
+
+# LushMC Performance Settings
+
+performance:
+  enabled: true
+
+  # Maximum entities before a warning
+  max-entities: 1000
+
+  # Maximum loaded chunks before a warning
+  max-chunks: 500
+
+  # Seconds between performance checks
+  check-interval: 60
+
+  # Seconds between repeated warnings
+  warning-cooldown: 300
