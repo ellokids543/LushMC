@@ -4,11 +4,16 @@
 performance:
   enabled: true
 
+  # Entity and chunk limits
   max-entities: 1000
   max-chunks: 500
 
+  # Monitoring intervals
   check-interval: 60
   warning-cooldown: 300
 
-  # JVM heap warning threshold (percentage)
+  # JVM heap warning threshold
   memory-warning-threshold: 85
+
+  # Approximate tick interval warning (milliseconds)
+  tick-warning-threshold-ms: 75
