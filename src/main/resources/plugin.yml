@@ -1,0 +1,7 @@
+
+name: LushMC
+version: 1.0.0
+main: dev.lushmc.performance.LushMCPlugin
+author: LushMC
+description: Performance enhancements for LushMC
+load: POSTWORLD
