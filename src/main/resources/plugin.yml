@@ -5,3 +5,8 @@ main: dev.lushmc.performance.LushMCPlugin
 author: LushMC
 description: Performance enhancements for LushMC
 load: POSTWORLD
+
+commands:
+  lushmc:
+    description: Displays LushMC server information
+    usage: /lushmc
