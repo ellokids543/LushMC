@@ -116,6 +116,9 @@ public class LushMCCommand implements CommandExecutor {
 
                     sender.sendMessage(ChatColor.GOLD
                             + "================================");
+
+                    WorldPerformance.sendWorldStatistics(sender);
+
                     return true;
 
                 default:
