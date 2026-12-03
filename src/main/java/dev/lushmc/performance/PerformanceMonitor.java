@@ -10,7 +10,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class PerformanceMonitor extends BukkitRunnable {
 
     private final LushMCPlugin plugin;
-    private int warningCooldown = 0;
+    private long lastWarningTime = 0;
 
     public PerformanceMonitor(LushMCPlugin plugin) {
         this.plugin = plugin;
@@ -19,7 +19,8 @@ public class PerformanceMonitor extends BukkitRunnable {
     @Override
     public void run() {
 
-        if (!plugin.getConfig().getBoolean("performance.enabled", true)) {
+        if (!plugin.getConfig().getBoolean(
+                "performance.enabled", true)) {
             return;
         }
 
@@ -29,6 +30,9 @@ public class PerformanceMonitor extends BukkitRunnable {
         int maxChunks = plugin.getConfig()
                 .getInt("performance.max-chunks", 500);
 
+        double memoryThreshold = plugin.getConfig()
+                .getDouble("performance.memory-warning-threshold", 85);
+
         int entities = 0;
         int chunks = 0;
 
@@ -37,39 +41,62 @@ public class PerformanceMonitor extends BukkitRunnable {
             chunks += world.getLoadedChunks().length;
         }
 
-        if (warningCooldown > 0) {
-            warningCooldown--;
-            return;
-        }
+        double memoryUsage =
+                MemoryMonitor.getMemoryUsagePercentage();
 
-        String warning = null;
+        StringBuilder warnings = new StringBuilder();
 
         if (entities > maxEntities) {
-            warning = "High entity count: " + entities
-                    + " (Limit: " + maxEntities + ")";
+            warnings.append("High entity count: ")
+                    .append(entities)
+                    .append(" (Limit: ")
+                    .append(maxEntities)
+                    .append("). ");
         }
 
         if (chunks > maxChunks) {
-            warning = "High loaded chunk count: " + chunks
-                    + " (Limit: " + maxChunks + ")";
+            warnings.append("High loaded chunk count: ")
+                    .append(chunks)
+                    .append(" (Limit: ")
+                    .append(maxChunks)
+                    .append("). ");
         }
 
-        if (warning != null) {
-            Bukkit.getLogger().warning("[LushMC] " + warning);
+        if (memoryUsage >= memoryThreshold) {
+            warnings.append("High JVM heap usage: ")
+                    .append(String.format("%.2f", memoryUsage))
+                    .append("% (Limit: ")
+                    .append(memoryThreshold)
+                    .append("%). ");
+        }
 
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (player.hasPermission("lushmc.admin")) {
-                    player.sendMessage(
-                            ChatColor.RED + "[LushMC Warning] "
-                                    + ChatColor.YELLOW + warning
-                    );
-                }
+        if (warnings.length() == 0) {
+            return;
+        }
+
+        int cooldownSeconds = Math.max(0,
+                plugin.getConfig().getInt(
+                        "performance.warning-cooldown", 300));
+
+        long currentTime = System.currentTimeMillis();
+
+        if (currentTime - lastWarningTime < cooldownSeconds * 1000L) {
+            return;
+        }
+
+        lastWarningTime = currentTime;
+
+        String warning = warnings.toString().trim();
+
+        Bukkit.getLogger().warning("[LushMC] " + warning);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.hasPermission("lushmc.admin")) {
+                player.sendMessage(
+                        ChatColor.RED + "[LushMC Warning] "
+                                + ChatColor.YELLOW + warning
+                );
             }
-
-            int cooldownSeconds = plugin.getConfig()
-                    .getInt("performance.warning-cooldown", 300);
-
-            warningCooldown = Math.max(1, cooldownSeconds / 60);
         }
     }
 }
