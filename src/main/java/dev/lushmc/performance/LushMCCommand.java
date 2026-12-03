@@ -8,7 +8,8 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-public class LushMCCommand implements CommandExecutor {    
+public class LushMCCommand implements CommandExecutor {
+
     private static final String PERMISSION = "lushmc.admin";
 
     @Override
@@ -18,6 +19,12 @@ public class LushMCCommand implements CommandExecutor {
             String label,
             String[] args
     ) {
+        if (!sender.hasPermission(PERMISSION)) {
+            sender.sendMessage(ChatColor.RED +
+                    "You don't have permission to use this command.");
+            return true;
+        }
+
         sender.sendMessage(ChatColor.GOLD + "===== LushMC =====");
 
         sender.sendMessage(ChatColor.YELLOW + "Version: "
