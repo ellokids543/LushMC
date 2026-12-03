@@ -152,21 +152,29 @@ public class LushMCCommand implements CommandExecutor {
         }
 
         double tps = monitor.getTPS();
-        double interval = monitor.getAverageTickTime();
 
         sender.sendMessage(ChatColor.GREEN
                 + "===== LushMC TPS Report =====");
 
-        sender.sendMessage(ChatColor.YELLOW + "Observed TPS: "
+        sender.sendMessage(ChatColor.YELLOW + "Current TPS: "
                 + getTPSColor(tps)
                 + String.format("%.2f", tps));
+
+        sender.sendMessage(ChatColor.YELLOW + "Highest TPS: "
+                + ChatColor.GREEN
+                + String.format("%.2f", monitor.getHighestTPS()));
+
+        sender.sendMessage(ChatColor.YELLOW + "Lowest TPS: "
+                + ChatColor.RED
+                + String.format("%.2f", monitor.getLowestTPS()));
 
         sender.sendMessage(ChatColor.YELLOW + "Status: "
                 + getTPSColor(tps) + getTPSStatus(tps));
 
         sender.sendMessage(ChatColor.YELLOW + "Average scheduler interval: "
                 + ChatColor.WHITE
-                + String.format("%.2f", interval) + " ms");
+                + String.format("%.2f",
+                monitor.getAverageTickTime()) + " ms");
 
         sender.sendMessage(ChatColor.GRAY
                 + "TPS is an approximate scheduled-tick measurement.");
