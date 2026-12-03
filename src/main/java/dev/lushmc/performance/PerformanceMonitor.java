@@ -7,6 +7,13 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Deque;
+import java.util.List;
+
 public class PerformanceMonitor extends BukkitRunnable {
 
     private final LushMCPlugin plugin;
@@ -14,6 +21,10 @@ public class PerformanceMonitor extends BukkitRunnable {
     private long lastWarningTime = 0;
     private long totalWarnings = 0;
     private long lastWarningTimestamp = 0;
+
+    private final Deque<String> warningHistory = new ArrayDeque<>();
+
+    private static final int MAX_WARNING_HISTORY = 5;
 
     public PerformanceMonitor(LushMCPlugin plugin) {
         this.plugin = plugin;
@@ -130,6 +141,15 @@ public class PerformanceMonitor extends BukkitRunnable {
 
         String warning = warnings.toString().trim();
 
+        String timestamp = new SimpleDateFormat("HH:mm:ss")
+                .format(new Date(currentTime));
+
+        warningHistory.addFirst(timestamp + " - " + warning);
+
+        while (warningHistory.size() > MAX_WARNING_HISTORY) {
+            warningHistory.removeLast();
+        }
+
         Bukkit.getLogger().warning("[LushMC Health] " + warning);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -148,5 +168,9 @@ public class PerformanceMonitor extends BukkitRunnable {
 
     public long getLastWarningTimestamp() {
         return lastWarningTimestamp;
+    }
+
+    public List<String> getWarningHistory() {
+        return new ArrayList<>(warningHistory);
     }
 }
