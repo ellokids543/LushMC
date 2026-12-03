@@ -9,13 +9,25 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class PerformanceMonitor extends BukkitRunnable {
 
-    private static final int MAX_ENTITIES = 1000;
-    private static final int MAX_CHUNKS = 500;
-
+    private final LushMCPlugin plugin;
     private int warningCooldown = 0;
+
+    public PerformanceMonitor(LushMCPlugin plugin) {
+        this.plugin = plugin;
+    }
 
     @Override
     public void run() {
+
+        if (!plugin.getConfig().getBoolean("performance.enabled", true)) {
+            return;
+        }
+
+        int maxEntities = plugin.getConfig()
+                .getInt("performance.max-entities", 1000);
+
+        int maxChunks = plugin.getConfig()
+                .getInt("performance.max-chunks", 500);
 
         int entities = 0;
         int chunks = 0;
@@ -32,12 +44,14 @@ public class PerformanceMonitor extends BukkitRunnable {
 
         String warning = null;
 
-        if (entities > MAX_ENTITIES) {
-            warning = "High entity count: " + entities;
+        if (entities > maxEntities) {
+            warning = "High entity count: " + entities
+                    + " (Limit: " + maxEntities + ")";
         }
 
-        if (chunks > MAX_CHUNKS) {
-            warning = "High loaded chunk count: " + chunks;
+        if (chunks > maxChunks) {
+            warning = "High loaded chunk count: " + chunks
+                    + " (Limit: " + maxChunks + ")";
         }
 
         if (warning != null) {
@@ -52,7 +66,10 @@ public class PerformanceMonitor extends BukkitRunnable {
                 }
             }
 
-            warningCooldown = 5;
+            int cooldownSeconds = plugin.getConfig()
+                    .getInt("performance.warning-cooldown", 300);
+
+            warningCooldown = Math.max(1, cooldownSeconds / 60);
         }
     }
 }
