@@ -1,0 +1,33 @@
+
+name: Build LushMC
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Download BuildTools
+        run: |
+          wget -O BuildTools.jar \
+            https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar
+
+      - name: Build Spigot 26.3
+        run: java -jar BuildTools.jar --rev 26.3
+
+      - name: Upload LushMC build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LushMC-26.3
+          path: spigot-26.3.jar
