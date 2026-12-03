@@ -12,6 +12,12 @@ public class LushMCCommand implements CommandExecutor {
 
     private static final String PERMISSION = "lushmc.admin";
 
+    private final LushMCPlugin plugin;
+
+    public LushMCCommand(LushMCPlugin plugin) {
+        this.plugin = plugin;
+    }
+
     @Override
     public boolean onCommand(
             CommandSender sender,
@@ -26,145 +32,121 @@ public class LushMCCommand implements CommandExecutor {
             return true;
         }
 
-        LushMCPlugin plugin = (LushMCPlugin) Bukkit
-                .getPluginManager().getPlugin("LushMC");
-
-        if (args.length > 0) {
-            switch (args[0].toLowerCase()) {
-
-                case "reload":
-                    if (plugin == null) {
-                        sender.sendMessage(ChatColor.RED
-                                + "Could not find LushMC!");
-                        return true;
-                    }
-
-                    plugin.reloadConfig();
-                    plugin.restartPerformanceMonitor();
-
-                    sender.sendMessage(ChatColor.GREEN
-                            + "LushMC configuration reloaded!");
-                    return true;
-
-                case "help":
-                    sender.sendMessage(ChatColor.GOLD
-                            + "===== LushMC Help =====");
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc - View server statistics");
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc performance - View performance report");
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc reload - Reload configuration");
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc version - View plugin version");
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc help - Show this help menu");
-                    return true;
-
-                case "version":
-                    if (plugin != null) {
-                        sender.sendMessage(ChatColor.GOLD
-                                + "LushMC version: "
-                                + ChatColor.WHITE
-                                + plugin.getDescription().getVersion());
-                    }
-                    return true;
-
-                case "performance":
-                    int entities = 0;
-                    int chunks = 0;
-
-                    for (World world : Bukkit.getWorlds()) {
-                        entities += world.getEntities().size();
-                        chunks += world.getLoadedChunks().length;
-                    }
-
-                    int maxEntities = plugin != null
-                            ? plugin.getConfig().getInt(
-                                    "performance.max-entities", 1000)
-                            : 1000;
-
-                    int maxChunks = plugin != null
-                            ? plugin.getConfig().getInt(
-                                    "performance.max-chunks", 500)
-                            : 500;
-
-                    boolean enabled = plugin != null
-                            && plugin.getConfig().getBoolean(
-                                    "performance.enabled", true);
-
-                    sender.sendMessage(ChatColor.GOLD
-                            + "===== LushMC Performance =====");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Monitoring: "
-                            + (enabled ? ChatColor.GREEN + "Enabled"
-                            : ChatColor.RED + "Disabled"));
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Entities: " + ChatColor.WHITE
-                            + entities + " / " + maxEntities);
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Loaded chunks: " + ChatColor.WHITE
-                            + chunks + " / " + maxChunks);
-
-                    sender.sendMessage(ChatColor.GOLD
-                            + "===== Memory Usage =====");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Used: " + ChatColor.WHITE
-                            + MemoryMonitor.getUsedMemory() + " MB");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Allocated: " + ChatColor.WHITE
-                            + MemoryMonitor.getAllocatedMemory() + " MB");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Maximum: " + ChatColor.WHITE
-                            + MemoryMonitor.getMaximumMemory() + " MB");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Available: " + ChatColor.WHITE
-                            + MemoryMonitor.getAvailableMemory() + " MB");
-
-                    sender.sendMessage(ChatColor.YELLOW
-                            + "Heap usage: " + ChatColor.WHITE
-                            + String.format("%.2f%%",
-                            MemoryMonitor.getMemoryUsagePercentage()));
-
-                    WorldPerformance.sendWorldStatistics(sender);
-
-                    return true;
-
-                default:
-                    sender.sendMessage(ChatColor.RED
-                            + "Unknown command. Use /lushmc help");
-                    return true;
-            }
+        if (args.length == 0) {
+            sendMainInfo(sender);
+            return true;
         }
 
-        sender.sendMessage(ChatColor.GOLD + "===== LushMC =====");
+        switch (args[0].toLowerCase()) {
 
-        sender.sendMessage(ChatColor.YELLOW + "Version: "
-                + ChatColor.WHITE + Bukkit.getBukkitVersion());
+            case "help":
+                sendHelp(sender);
+                break;
 
-        sender.sendMessage(ChatColor.YELLOW + "Players online: "
-                + ChatColor.WHITE + Bukkit.getOnlinePlayers().size());
+            case "version":
+                sendVersion(sender);
+                break;
 
-        sender.sendMessage(ChatColor.YELLOW + "Used memory: "
-                + ChatColor.WHITE + MemoryMonitor.getUsedMemory() + " MB");
+            case "reload":
+                reloadPlugin(sender);
+                break;
 
-        sender.sendMessage(ChatColor.YELLOW + "Maximum memory: "
-                + ChatColor.WHITE + MemoryMonitor.getMaximumMemory() + " MB");
+            case "performance":
+                sendPerformanceReport(sender);
+                break;
 
-        if (plugin != null && plugin.getTickMonitor() != null) {
-            double tickTime = plugin.getTickMonitor().getAverageTickTime();
+            case "worlds":
+                WorldPerformance.sendWorldStatistics(sender);
+                break;
 
-            sender.sendMessage(ChatColor.YELLOW + "Tick interval: "
-                    + ChatColor.WHITE + String.format("%.2f ms", tickTime));
+            case "memory":
+                sendMemoryReport(sender);
+                break;
+
+            default:
+                sender.sendMessage(ChatColor.RED
+                        + "Unknown command. Use /lushmc help.");
+                break;
         }
 
+        return true;
+    }
+
+    private void sendMainInfo(CommandSender sender) {
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC =====");
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Version: " + ChatColor.WHITE
+                + plugin.getDescription().getVersion());
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Server: " + ChatColor.WHITE
+                + Bukkit.getVersion());
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Online players: " + ChatColor.WHITE
+                + Bukkit.getOnlinePlayers().size());
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Use /lushmc help for commands.");
+    }
+
+    private void sendHelp(CommandSender sender) {
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC Commands =====");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc " + ChatColor.GRAY
+                + "- Main information");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc performance " + ChatColor.GRAY
+                + "- Performance report");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc worlds " + ChatColor.GRAY
+                + "- World statistics");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc memory " + ChatColor.GRAY
+                + "- JVM memory report");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc reload " + ChatColor.GRAY
+                + "- Reload configuration");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "/lushmc version " + ChatColor.GRAY
+                + "- Version information");
+    }
+
+    private void sendVersion(CommandSender sender) {
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC Version =====");
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Plugin version: " + ChatColor.WHITE
+                + plugin.getDescription().getVersion());
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Server version: " + ChatColor.WHITE
+                + Bukkit.getVersion());
+
+        sender.sendMessage(ChatColor.GRAY
+                + "Bukkit version: " + ChatColor.WHITE
+                + Bukkit.getBukkitVersion());
+    }
+
+    private void reloadPlugin(CommandSender sender) {
+        plugin.reloadConfig();
+        plugin.restartPerformanceMonitor();
+
+        sender.sendMessage(ChatColor.GREEN
+                + "[LushMC] Configuration reloaded!");
+    }
+
+    private void sendPerformanceReport(CommandSender sender) {
         int entities = 0;
         int chunks = 0;
 
@@ -173,14 +155,79 @@ public class LushMCCommand implements CommandExecutor {
             chunks += world.getLoadedChunks().length;
         }
 
-        sender.sendMessage(ChatColor.YELLOW + "Loaded entities: "
-                + ChatColor.WHITE + entities);
+        boolean monitoringEnabled = plugin.getConfig()
+                .getBoolean("performance.enabled", true);
 
-        sender.sendMessage(ChatColor.YELLOW + "Loaded chunks: "
-                + ChatColor.WHITE + chunks);
+        double memoryUsage =
+                MemoryMonitor.getMemoryUsagePercentage();
 
-        sender.sendMessage(ChatColor.GOLD + "==================");
+        double schedulerInterval = plugin.getTickMonitor() != null
+                ? plugin.getTickMonitor().getAverageTickTime()
+                : 0;
 
-        return true;
+        sender.sendMessage(ChatColor.GREEN
+                + "===== LushMC Performance =====");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Players: " + ChatColor.WHITE
+                + Bukkit.getOnlinePlayers().size());
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Entities: " + ChatColor.WHITE + entities
+                + ChatColor.GRAY + " / "
+                + plugin.getConfig().getInt(
+                        "performance.max-entities", 1000));
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Loaded chunks: " + ChatColor.WHITE + chunks
+                + ChatColor.GRAY + " / "
+                + plugin.getConfig().getInt(
+                        "performance.max-chunks", 500));
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "JVM heap usage: " + ChatColor.WHITE
+                + String.format("%.2f", memoryUsage) + "%");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Scheduler interval: " + ChatColor.WHITE
+                + String.format("%.2f", schedulerInterval) + " ms");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Monitoring: "
+                + (monitoringEnabled
+                ? ChatColor.GREEN + "Enabled"
+                : ChatColor.RED + "Disabled"));
+
+        sender.sendMessage(ChatColor.GREEN
+                + "==============================");
+    }
+
+    private void sendMemoryReport(CommandSender sender) {
+        sender.sendMessage(ChatColor.GREEN
+                + "===== JVM Memory Report =====");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Used heap: " + ChatColor.WHITE
+                + MemoryMonitor.getUsedMemory() + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Allocated heap: " + ChatColor.WHITE
+                + MemoryMonitor.getAllocatedMemory() + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Maximum heap: " + ChatColor.WHITE
+                + MemoryMonitor.getMaximumMemory() + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Remaining heap headroom: " + ChatColor.WHITE
+                + MemoryMonitor.getAvailableMemory() + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Heap usage: " + ChatColor.WHITE
+                + String.format("%.2f",
+                MemoryMonitor.getMemoryUsagePercentage()) + "%");
+
+        sender.sendMessage(ChatColor.GREEN
+                + "=============================");
     }
 }
