@@ -21,34 +21,65 @@ public class LushMCCommand implements CommandExecutor {
     ) {
 
         if (!sender.hasPermission(PERMISSION)) {
-            sender.sendMessage(ChatColor.RED +
-                    "You don't have permission to use this command.");
-            return true;
-        }
-
-        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
-            LushMCPlugin plugin = (LushMCPlugin) Bukkit
-                    .getPluginManager().getPlugin("LushMC");
-
-            if (plugin == null) {
-                sender.sendMessage(ChatColor.RED
-                        + "Could not find LushMC!");
-                return true;
-            }
-
-            plugin.reloadConfig();
-            plugin.restartPerformanceMonitor();
-
-            sender.sendMessage(ChatColor.GREEN
-                    + "LushMC configuration reloaded!");
-
+            sender.sendMessage(ChatColor.RED
+                    + "You don't have permission to use this command.");
             return true;
         }
 
         if (args.length > 0) {
-            sender.sendMessage(ChatColor.RED
-                    + "Usage: /lushmc or /lushmc reload");
-            return true;
+            switch (args[0].toLowerCase()) {
+
+                case "reload":
+                    LushMCPlugin plugin = (LushMCPlugin) Bukkit
+                            .getPluginManager().getPlugin("LushMC");
+
+                    if (plugin == null) {
+                        sender.sendMessage(ChatColor.RED
+                                + "Could not find LushMC!");
+                        return true;
+                    }
+
+                    plugin.reloadConfig();
+                    plugin.restartPerformanceMonitor();
+
+                    sender.sendMessage(ChatColor.GREEN
+                            + "LushMC configuration reloaded!");
+                    return true;
+
+                case "help":
+                    sender.sendMessage(ChatColor.GOLD
+                            + "===== LushMC Help =====");
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "/lushmc " + ChatColor.WHITE
+                            + "- View server statistics");
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "/lushmc reload " + ChatColor.WHITE
+                            + "- Reload configuration");
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "/lushmc version " + ChatColor.WHITE
+                            + "- View plugin version");
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "/lushmc help " + ChatColor.WHITE
+                            + "- Show this help menu");
+                    return true;
+
+                case "version":
+                    LushMCPlugin versionPlugin = (LushMCPlugin)
+                            Bukkit.getPluginManager().getPlugin("LushMC");
+
+                    if (versionPlugin != null) {
+                        sender.sendMessage(ChatColor.GOLD
+                                + "LushMC version: "
+                                + ChatColor.WHITE
+                                + versionPlugin.getDescription().getVersion());
+                    }
+                    return true;
+
+                default:
+                    sender.sendMessage(ChatColor.RED
+                            + "Unknown command. Use /lushmc help");
+                    return true;
+            }
         }
 
         sender.sendMessage(ChatColor.GOLD + "===== LushMC =====");
