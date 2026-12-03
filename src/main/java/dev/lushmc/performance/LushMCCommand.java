@@ -161,8 +161,12 @@ public class LushMCCommand implements CommandExecutor {
         double memoryUsage =
                 MemoryMonitor.getMemoryUsagePercentage();
 
-        double schedulerInterval = plugin.getTickMonitor() != null
-                ? plugin.getTickMonitor().getAverageTickTime()
+        TickMonitor monitor = plugin.getTickMonitor();
+
+        double tps = monitor != null ? monitor.getTPS() : 0;
+
+        double schedulerInterval = monitor != null
+                ? monitor.getAverageTickTime()
                 : 0;
 
         sender.sendMessage(ChatColor.GREEN
@@ -171,6 +175,10 @@ public class LushMCCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.YELLOW
                 + "Players: " + ChatColor.WHITE
                 + Bukkit.getOnlinePlayers().size());
+
+        sender.sendMessage(ChatColor.YELLOW
+                + "Observed TPS: " + ChatColor.WHITE
+                + String.format("%.2f", tps));
 
         sender.sendMessage(ChatColor.YELLOW
                 + "Entities: " + ChatColor.WHITE + entities
