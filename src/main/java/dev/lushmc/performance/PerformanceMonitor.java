@@ -10,6 +10,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class PerformanceMonitor extends BukkitRunnable {
 
     private final LushMCPlugin plugin;
+
     private long lastWarningTime = 0;
 
     public PerformanceMonitor(LushMCPlugin plugin) {
@@ -21,6 +22,11 @@ public class PerformanceMonitor extends BukkitRunnable {
 
         if (!plugin.getConfig().getBoolean(
                 "performance.enabled", true)) {
+            return;
+        }
+
+        if (!plugin.getConfig().getBoolean(
+                "performance.health-warnings-enabled", true)) {
             return;
         }
 
@@ -120,12 +126,12 @@ public class PerformanceMonitor extends BukkitRunnable {
 
         String warning = warnings.toString().trim();
 
-        Bukkit.getLogger().warning("[LushMC] " + warning);
+        Bukkit.getLogger().warning("[LushMC Health] " + warning);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission("lushmc.admin")) {
                 player.sendMessage(
-                        ChatColor.RED + "[LushMC Warning] "
+                        ChatColor.RED + "[LushMC Health] "
                                 + ChatColor.YELLOW + warning
                 );
             }
