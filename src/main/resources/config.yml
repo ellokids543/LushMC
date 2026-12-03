@@ -2,6 +2,8 @@
 # LushMC Performance Settings
 
 performance:
+  # Minimum acceptable observed TPS
+  tps-warning-threshold: 18.0
   enabled: true
 
   # Entity and chunk limits
