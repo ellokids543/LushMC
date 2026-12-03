@@ -21,6 +21,22 @@ public final class LushMCPlugin extends JavaPlugin {
         tickMonitor = new TickMonitor();
         tickMonitor.runTaskTimer(this, 1L, 1L);
 
+        restartPerformanceMonitor();
+
+        getLogger().info("LushMC command registered!");
+        getLogger().info("Tick monitor started!");
+    }
+
+    public void restartPerformanceMonitor() {
+        if (performanceMonitor != null) {
+            performanceMonitor.cancel();
+        }
+
+        if (!getConfig().getBoolean("performance.enabled", true)) {
+            getLogger().info("Performance monitoring is disabled.");
+            return;
+        }
+
         performanceMonitor = new PerformanceMonitor(this);
 
         long checkInterval = getConfig()
@@ -34,8 +50,6 @@ public final class LushMCPlugin extends JavaPlugin {
                 checkInterval * 20L
         );
 
-        getLogger().info("LushMC command registered!");
-        getLogger().info("Tick monitor started!");
         getLogger().info("Performance monitor started!");
     }
 
