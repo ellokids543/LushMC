@@ -20,6 +20,9 @@ public class TickMonitor extends BukkitRunnable {
     private double averageTickTime;
     private double currentTPS;
 
+    private double highestTPS;
+    private double lowestTPS = Double.MAX_VALUE;
+
     public TickMonitor() {
         long now = System.nanoTime();
 
@@ -49,7 +52,8 @@ public class TickMonitor extends BukkitRunnable {
 
         if (elapsedTime >= SAMPLE_INTERVAL * 1_000_000L) {
 
-            double elapsedSeconds = elapsedTime / 1_000_000_000.0;
+            double elapsedSeconds =
+                    elapsedTime / 1_000_000_000.0;
 
             double measuredTPS = tickCount / elapsedSeconds;
 
@@ -69,6 +73,14 @@ public class TickMonitor extends BukkitRunnable {
 
             currentTPS = totalTPS / samplesTaken;
 
+            if (currentTPS > highestTPS) {
+                highestTPS = currentTPS;
+            }
+
+            if (currentTPS < lowestTPS) {
+                lowestTPS = currentTPS;
+            }
+
             tickCount = 0;
             lastSampleTime = currentTime;
         }
@@ -76,6 +88,14 @@ public class TickMonitor extends BukkitRunnable {
 
     public double getTPS() {
         return currentTPS;
+    }
+
+    public double getHighestTPS() {
+        return highestTPS;
+    }
+
+    public double getLowestTPS() {
+        return lowestTPS == Double.MAX_VALUE ? 0 : lowestTPS;
     }
 
     public double getAverageTickTime() {
