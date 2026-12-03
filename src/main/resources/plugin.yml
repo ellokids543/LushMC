@@ -1,4 +1,3 @@
-
 name: LushMC
 version: 1.0.0
 main: dev.lushmc.performance.LushMCPlugin
@@ -10,3 +9,8 @@ commands:
   lushmc:
     description: Displays LushMC server information
     usage: /lushmc
+
+permissions:
+  lushmc.admin:
+    description: Allows access to LushMC administration commands
+    default: op
