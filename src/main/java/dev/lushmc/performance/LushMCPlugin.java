@@ -75,6 +75,10 @@ public final class LushMCPlugin extends JavaPlugin {
         getLogger().info("LushMC Performance Engine disabled.");
     }
 
+    public PerformanceMonitor getPerformanceMonitor() {
+        return performanceMonitor;
+    }
+
     public TickMonitor getTickMonitor() {
         return tickMonitor;
     }
