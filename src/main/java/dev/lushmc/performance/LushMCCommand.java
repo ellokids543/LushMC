@@ -26,13 +26,13 @@ public class LushMCCommand implements CommandExecutor {
             return true;
         }
 
+        LushMCPlugin plugin = (LushMCPlugin) Bukkit
+                .getPluginManager().getPlugin("LushMC");
+
         if (args.length > 0) {
             switch (args[0].toLowerCase()) {
 
                 case "reload":
-                    LushMCPlugin plugin = (LushMCPlugin) Bukkit
-                            .getPluginManager().getPlugin("LushMC");
-
                     if (plugin == null) {
                         sender.sendMessage(ChatColor.RED
                                 + "Could not find LushMC!");
@@ -53,6 +53,9 @@ public class LushMCCommand implements CommandExecutor {
                             + "/lushmc " + ChatColor.WHITE
                             + "- View server statistics");
                     sender.sendMessage(ChatColor.YELLOW
+                            + "/lushmc performance " + ChatColor.WHITE
+                            + "- View performance report");
+                    sender.sendMessage(ChatColor.YELLOW
                             + "/lushmc reload " + ChatColor.WHITE
                             + "- Reload configuration");
                     sender.sendMessage(ChatColor.YELLOW
@@ -64,15 +67,55 @@ public class LushMCCommand implements CommandExecutor {
                     return true;
 
                 case "version":
-                    LushMCPlugin versionPlugin = (LushMCPlugin)
-                            Bukkit.getPluginManager().getPlugin("LushMC");
-
-                    if (versionPlugin != null) {
+                    if (plugin != null) {
                         sender.sendMessage(ChatColor.GOLD
                                 + "LushMC version: "
                                 + ChatColor.WHITE
-                                + versionPlugin.getDescription().getVersion());
+                                + plugin.getDescription().getVersion());
                     }
+                    return true;
+
+                case "performance":
+                    int entities = 0;
+                    int chunks = 0;
+
+                    for (World world : Bukkit.getWorlds()) {
+                        entities += world.getEntities().size();
+                        chunks += world.getLoadedChunks().length;
+                    }
+
+                    int maxEntities = plugin != null
+                            ? plugin.getConfig().getInt(
+                                    "performance.max-entities", 1000)
+                            : 1000;
+
+                    int maxChunks = plugin != null
+                            ? plugin.getConfig().getInt(
+                                    "performance.max-chunks", 500)
+                            : 500;
+
+                    boolean enabled = plugin != null
+                            && plugin.getConfig().getBoolean(
+                                    "performance.enabled", true);
+
+                    sender.sendMessage(ChatColor.GOLD
+                            + "===== LushMC Performance =====");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Monitoring: "
+                            + (enabled ? ChatColor.GREEN + "Enabled"
+                            : ChatColor.RED + "Disabled"));
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Entities: " + ChatColor.WHITE
+                            + entities + " / " + maxEntities);
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Loaded chunks: " + ChatColor.WHITE
+                            + chunks + " / " + maxChunks);
+
+                    sender.sendMessage(ChatColor.GOLD
+                            + "================================");
                     return true;
 
                 default:
@@ -105,9 +148,6 @@ public class LushMCCommand implements CommandExecutor {
 
         sender.sendMessage(ChatColor.YELLOW + "Maximum memory: "
                 + ChatColor.WHITE + maxMemory + " MB");
-
-        LushMCPlugin plugin = (LushMCPlugin) Bukkit.getPluginManager()
-                .getPlugin("LushMC");
 
         if (plugin != null && plugin.getTickMonitor() != null) {
             double tickTime = plugin.getTickMonitor().getAverageTickTime();
