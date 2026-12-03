@@ -50,20 +50,15 @@ public class LushMCCommand implements CommandExecutor {
                     sender.sendMessage(ChatColor.GOLD
                             + "===== LushMC Help =====");
                     sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc " + ChatColor.WHITE
-                            + "- View server statistics");
+                            + "/lushmc - View server statistics");
                     sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc performance " + ChatColor.WHITE
-                            + "- View performance report");
+                            + "/lushmc performance - View performance report");
                     sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc reload " + ChatColor.WHITE
-                            + "- Reload configuration");
+                            + "/lushmc reload - Reload configuration");
                     sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc version " + ChatColor.WHITE
-                            + "- View plugin version");
+                            + "/lushmc version - View plugin version");
                     sender.sendMessage(ChatColor.YELLOW
-                            + "/lushmc help " + ChatColor.WHITE
-                            + "- Show this help menu");
+                            + "/lushmc help - Show this help menu");
                     return true;
 
                 case "version":
@@ -115,7 +110,28 @@ public class LushMCCommand implements CommandExecutor {
                             + chunks + " / " + maxChunks);
 
                     sender.sendMessage(ChatColor.GOLD
-                            + "================================");
+                            + "===== Memory Usage =====");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Used: " + ChatColor.WHITE
+                            + MemoryMonitor.getUsedMemory() + " MB");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Allocated: " + ChatColor.WHITE
+                            + MemoryMonitor.getAllocatedMemory() + " MB");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Maximum: " + ChatColor.WHITE
+                            + MemoryMonitor.getMaximumMemory() + " MB");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Available: " + ChatColor.WHITE
+                            + MemoryMonitor.getAvailableMemory() + " MB");
+
+                    sender.sendMessage(ChatColor.YELLOW
+                            + "Heap usage: " + ChatColor.WHITE
+                            + String.format("%.2f%%",
+                            MemoryMonitor.getMemoryUsagePercentage()));
 
                     WorldPerformance.sendWorldStatistics(sender);
 
@@ -136,21 +152,11 @@ public class LushMCCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.YELLOW + "Players online: "
                 + ChatColor.WHITE + Bukkit.getOnlinePlayers().size());
 
-        Runtime runtime = Runtime.getRuntime();
-
-        long maxMemory = runtime.maxMemory() / 1024 / 1024;
-        long usedMemory = (runtime.totalMemory() - runtime.freeMemory())
-                / 1024 / 1024;
-        long freeMemory = maxMemory - usedMemory;
-
         sender.sendMessage(ChatColor.YELLOW + "Used memory: "
-                + ChatColor.WHITE + usedMemory + " MB");
-
-        sender.sendMessage(ChatColor.YELLOW + "Free memory: "
-                + ChatColor.WHITE + freeMemory + " MB");
+                + ChatColor.WHITE + MemoryMonitor.getUsedMemory() + " MB");
 
         sender.sendMessage(ChatColor.YELLOW + "Maximum memory: "
-                + ChatColor.WHITE + maxMemory + " MB");
+                + ChatColor.WHITE + MemoryMonitor.getMaximumMemory() + " MB");
 
         if (plugin != null && plugin.getTickMonitor() != null) {
             double tickTime = plugin.getTickMonitor().getAverageTickTime();
