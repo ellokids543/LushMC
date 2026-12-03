@@ -5,7 +5,8 @@ performance:
   # Minimum acceptable observed TPS
   tps-warning-threshold: 18.0
   enabled: true
-
+  health-warnings-enabled: true
+  
   # Entity and chunk limits
   max-entities: 1000
   max-chunks: 500
