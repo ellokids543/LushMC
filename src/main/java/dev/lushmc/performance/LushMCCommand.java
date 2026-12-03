@@ -33,6 +33,22 @@ public class LushMCCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.YELLOW + "Players online: "
                 + ChatColor.WHITE + Bukkit.getOnlinePlayers().size());
 
+        Runtime runtime = Runtime.getRuntime();
+
+        long maxMemory = runtime.maxMemory() / 1024 / 1024;
+        long usedMemory = (runtime.totalMemory() - runtime.freeMemory())
+                / 1024 / 1024;
+        long freeMemory = maxMemory - usedMemory;
+
+        sender.sendMessage(ChatColor.YELLOW + "Used memory: "
+                + ChatColor.WHITE + usedMemory + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW + "Free memory: "
+                + ChatColor.WHITE + freeMemory + " MB");
+
+        sender.sendMessage(ChatColor.YELLOW + "Maximum memory: "
+                + ChatColor.WHITE + maxMemory + " MB");
+
         int entities = 0;
         int chunks = 0;
 
