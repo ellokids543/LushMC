@@ -36,6 +36,9 @@ public class PerformanceMonitor extends BukkitRunnable {
         double tickThreshold = plugin.getConfig()
                 .getDouble("performance.tick-warning-threshold-ms", 75);
 
+        double tpsThreshold = plugin.getConfig()
+                .getDouble("performance.tps-warning-threshold", 18.0);
+
         int entities = 0;
         int chunks = 0;
 
@@ -47,8 +50,14 @@ public class PerformanceMonitor extends BukkitRunnable {
         double memoryUsage =
                 MemoryMonitor.getMemoryUsagePercentage();
 
-        double tickInterval = plugin.getTickMonitor() != null
-                ? plugin.getTickMonitor().getAverageTickTime()
+        TickMonitor tickMonitor = plugin.getTickMonitor();
+
+        double tickInterval = tickMonitor != null
+                ? tickMonitor.getAverageTickTime()
+                : 0;
+
+        double tps = tickMonitor != null
+                ? tickMonitor.getTPS()
                 : 0;
 
         StringBuilder warnings = new StringBuilder();
@@ -83,6 +92,14 @@ public class PerformanceMonitor extends BukkitRunnable {
                     .append(" ms (Limit: ")
                     .append(tickThreshold)
                     .append(" ms). ");
+        }
+
+        if (tps > 0 && tps < tpsThreshold) {
+            warnings.append("Low observed TPS: ")
+                    .append(String.format("%.2f", tps))
+                    .append(" (Minimum: ")
+                    .append(tpsThreshold)
+                    .append("). ");
         }
 
         if (warnings.length() == 0) {
