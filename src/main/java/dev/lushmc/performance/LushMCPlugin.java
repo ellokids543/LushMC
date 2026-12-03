@@ -10,15 +10,29 @@ public final class LushMCPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
+
         getLogger().info("LushMC Performance Engine enabled!");
 
-        getCommand("lushmc").setExecutor(new LushMCCommand());
+        if (getCommand("lushmc") != null) {
+            getCommand("lushmc").setExecutor(new LushMCCommand());
+        }
 
         tickMonitor = new TickMonitor();
         tickMonitor.runTaskTimer(this, 1L, 1L);
 
-        performanceMonitor = new PerformanceMonitor();
-        performanceMonitor.runTaskTimer(this, 20L, 1200L);
+        performanceMonitor = new PerformanceMonitor(this);
+
+        long checkInterval = getConfig()
+                .getLong("performance.check-interval", 60);
+
+        checkInterval = Math.max(1, checkInterval);
+
+        performanceMonitor.runTaskTimer(
+                this,
+                20L,
+                checkInterval * 20L
+        );
 
         getLogger().info("LushMC command registered!");
         getLogger().info("Tick monitor started!");
