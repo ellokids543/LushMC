@@ -12,6 +12,8 @@ public class PerformanceMonitor extends BukkitRunnable {
     private final LushMCPlugin plugin;
 
     private long lastWarningTime = 0;
+    private long totalWarnings = 0;
+    private long lastWarningTimestamp = 0;
 
     public PerformanceMonitor(LushMCPlugin plugin) {
         this.plugin = plugin;
@@ -123,6 +125,8 @@ public class PerformanceMonitor extends BukkitRunnable {
         }
 
         lastWarningTime = currentTime;
+        lastWarningTimestamp = currentTime;
+        totalWarnings++;
 
         String warning = warnings.toString().trim();
 
@@ -136,5 +140,13 @@ public class PerformanceMonitor extends BukkitRunnable {
                 );
             }
         }
+    }
+
+    public long getTotalWarnings() {
+        return totalWarnings;
+    }
+
+    public long getLastWarningTimestamp() {
+        return lastWarningTimestamp;
     }
 }
